@@ -6,7 +6,6 @@ void setupTimeOutCount()
     Serial.println("Sensor-Restart weil AP zu lange geöffnet");
     system_restart();
   } else {
-    //Serial.println("Ticker1");
     setupTimeOut++;
   }
 }
@@ -65,4 +64,34 @@ String getHostname(int Mode) {
   }
   String hostname = macToHostname(mac);
   return hostname;
+}
+
+//********************************************************
+// Aktuelle Ortszeit holen. false, solange noch keine NTP-Zeit da ist.
+bool holeZeit(struct tm& zeit) {
+  time_t jetzt = time(nullptr);
+  localtime_r(&jetzt, &zeit);
+  return zeit.tm_year > 120;  // vor 2020 -> noch nicht synchronisiert
+}
+
+//********************************************************
+// Uhrzeit als "HH:MM"
+String uhrzeitText() {
+  struct tm zeit;
+  if (!holeZeit(zeit)) return "--:--";
+  char b[8];
+  snprintf(b, sizeof(b), "%02d:%02d", zeit.tm_hour, zeit.tm_min);
+  return String(b);
+}
+
+//********************************************************
+// Sonderzeichen für HTML entschärfen
+String htmlEscape(const String& text) {
+  String s = text;
+  s.replace("&", "&amp;");
+  s.replace("<", "&lt;");
+  s.replace(">", "&gt;");
+  s.replace("'", "&#39;");
+  s.replace("\"", "&quot;");
+  return s;
 }
